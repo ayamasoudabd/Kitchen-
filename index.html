@@ -1,0 +1,53 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مطبخنا</title><style>
+:root{--ink:#3b2a4a;--wall:#fff1d6;--wood:#c9824a;--mint:#7fd1c1;--coral:#ff6b5e}
+*{box-sizing:border-box}body{margin:0;background:var(--wall) linear-gradient(#0000 96%,#f3dcb4 0) 0 0/100% 40px;color:var(--ink);font:700 18px/1.5 "Baloo Bhaijaan 2",Tahoma,sans-serif;text-align:center}
+main{max-width:760px;margin:auto;padding:12px}button{font:inherit;border:0;cursor:pointer;color:inherit}h1{color:var(--coral);margin:6px}
+.kids{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.kid{background:#fff;border-radius:24px;padding:12px;width:150px;box-shadow:0 6px 0 #e7c895}
+.av{width:100px;height:100px;border-radius:50%;object-fit:cover;border:6px solid var(--mint);font-size:56px;display:grid;place-items:center;margin:auto}
+input[type=text]{width:100%;font:inherit;text-align:center;border:2px solid #eee;border-radius:10px}.btn{display:inline-block;background:var(--mint);border-radius:99px;padding:6px 16px;margin:4px;cursor:pointer}
+#ask{background:#fff;border-radius:20px;padding:8px;font-size:22px;min-height:90px}
+.zone{border-radius:18px;padding:8px;margin:10px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;min-height:90px}
+.fridge{background:#dff3fb;border:10px solid #9fc4d6;border-radius:30px 30px 14px 14px}.shelf{border-bottom:14px solid var(--wood);background:#ffe3b8}.counter{background:#e9ddf5;border-top:14px solid #8d6fae}
+.it{background:none;font-size:52px;line-height:1.2;transition:transform .2s;border-bottom:4px solid #fff;border-radius:12px}.it svg{width:60px;height:60px;vertical-align:middle}
+.yes{animation:j .7s;background:#b9f0a8}.no{animation:s .4s;background:#ffc4bd}
+@keyframes j{40%{transform:scale(1.4) rotate(8deg)}}@keyframes s{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+@media(prefers-reduced-motion:reduce){.yes,.no{animation:none}}
+</style></head><body><main id="app"></main><script>
+const svg=b=>`<svg viewBox="0 0 60 60" stroke="#3b2a4a" stroke-width="2.5" stroke-linejoin="round">${b}</svg>`;
+const oven=svg('<rect x="8" y="8" width="44" height="46" rx="5" fill="#ff9d8f"/><rect x="15" y="25" width="30" height="21" rx="3" fill="#ffe9a8"/><circle cx="19" cy="16" r="3" fill="#fff"/><circle cx="41" cy="16" r="3" fill="#fff"/>');
+const washer=svg('<rect x="9" y="6" width="42" height="48" rx="5" fill="#fff"/><circle cx="30" cy="35" r="14" fill="#8fd0f4"/><path d="M19 36q6-5 11 0t11 0" fill="none"/><circle cx="17" cy="14" r="3" fill="#7fd1c1"/>');
+const micro=svg('<rect x="4" y="14" width="52" height="34" rx="5" fill="#c9c3e6"/><rect x="10" y="20" width="30" height="22" rx="3" fill="#ffe9a8"/><circle cx="48" cy="24" r="3" fill="#fff"/><circle cx="48" cy="36" r="3" fill="#fff"/>');
+const blender=svg('<path d="M17 8h26l-5 30H22z" fill="#d8f3ff"/><path d="M21 27h18l-2 11H23z" fill="#ff8fab"/><rect x="18" y="38" width="24" height="17" rx="4" fill="#7fd1c1"/>');
+const toaster=svg('<path d="M15 24V12q7-6 13 0v12M32 24V12q7-6 13 0v12" fill="#e9b96e"/><rect x="7" y="22" width="46" height="30" rx="10" fill="#ff6b5e"/><circle cx="44" cy="37" r="4" fill="#fff"/>');
+// [zone, picture, English, Arabic, clue]
+const W=[[0,'🍎','apple','تفاحة','a red fruit that grows on a tree'],[0,'🍌','banana','موزة','a long yellow fruit'],[0,'🍊','orange','برتقالة','a round fruit full of juice'],[0,'🍓','strawberry','فراولة','a small red fruit with tiny seeds'],[0,'🥕','carrot','جزرة','a long orange vegetable'],[0,'🍅','tomato','طماطم','we use it to make red sauce'],[0,'🥒','cucumber','خيارة','a long green vegetable in salad'],[0,'🍋','lemon','ليمونة','a sour yellow fruit'],[0,'🍇','grapes','عنب','small round fruit in a bunch'],[0,'🥔','potato','بطاطس','we make french fries from it'],
+[1,'🥄','spoon','ملعقة','we eat soup with it'],[1,'🍴','fork','شوكة','it has sharp points to pick up food'],[1,'🍽️','plate','طبق','we put our food on it'],[1,'🥤','cup','كوب','we drink from it'],[1,'🫖','teapot','براد الشاي','we pour tea from it'],[1,'🥣','bowl','سلطانية','a deep dish for soup'],[1,'🍳','pan','طاسة','we fry eggs in it'],
+[2,oven,'oven','فرن','we bake a cake in it'],[2,washer,'washing machine','غسالة','it cleans our clothes'],[2,micro,'microwave','ميكروويف','it heats food very fast'],[2,blender,'blender','خلاط','it mixes fruit into juice'],[2,toaster,'toaster','محمصة الخبز','it makes bread crispy']];
+const L={3:{n:4,z:[0]},5:{n:8,z:[0,1]},10:{n:12,z:[0,1,2]}};
+const $=s=>document.querySelector(s),mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('تعذر الحفظ على هذا الجهاز')}};
+let kids=load('kitchen-kids',[3,5,10].map(a=>({age:a,name:'',img:'',stars:0}))),k,items,target,round,busy;
+function say(text,lang,times=1){if(!window.speechSynthesis)return;speechSynthesis.cancel();for(let i=0;i<times;i++){const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.75;speechSynthesis.speak(u)}}
+const av=c=>c.img?`<img class="av" src="${c.img}" alt="">`:`<div class="av">${{3:'🐣',5:'🐰',10:'🦁'}[c.age]}</div>`;
+function home(){window.speechSynthesis?.cancel();$('#app').innerHTML=`<h1>مطبخنا 🍳</h1><p>مين هيلعب؟</p><div class="kids">${kids.map((c,i)=>`<div class="kid">${av(c)}<input type="text" data-n="${i}" placeholder="الاسم" aria-label="اسم الطفل"><div>${c.age} سنين ⭐ ${c.stars}</div><button class="btn" data-go="${i}">العب</button><label class="btn">صورتي<input type="file" accept="image/*" data-p="${i}" hidden></label></div>`).join('')}</div>`;
+document.querySelectorAll('[data-n]').forEach(x=>{x.value=kids[x.dataset.n].name;x.onchange=()=>{kids[x.dataset.n].name=x.value;keep('kitchen-kids',kids)}});
+document.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>start(kids[x.dataset.go]));
+document.querySelectorAll('[data-p]').forEach(x=>x.onchange=async()=>{if(!x.files[0])return;try{kids[x.dataset.p].img=await toon(x.files[0]);keep('kitchen-kids',kids);home()}catch(e){alert('تعذرت قراءة الصورة')}})}
+// cartoon effect: soften, flatten colours, ink the edges; stays on this device
+async function toon(f){const im=await createImageBitmap(f),S=240,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),m=Math.min(im.width,im.height);
+const t=document.createElement('canvas');t.width=t.height=110;t.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,110,110);g.drawImage(t,0,0,S,S);
+const d=g.getImageData(0,0,S,S),p=d.data,o=p.slice(),lum=i=>o[i]*.3+o[i+1]*.6+o[i+2]*.1;
+for(let i=0;i<p.length;i+=4){const avg=lum(i);for(let j=0;j<3;j++){const v=avg+(o[i+j]-avg)*1.35+12;p[i+j]=Math.round(v/48)*48}if(i+S*8<p.length&&Math.abs(lum(i)-lum(i+8))+Math.abs(lum(i)-lum(i+S*8))>60)p[i]=p[i+1]=p[i+2]=60}
+g.putImageData(d,0,0);return c.toDataURL('image/jpeg',.85)}
+function start(c){k=c;round=0;const l=L[c.age],pools=l.z.map(z=>mix(W.filter(w=>w[0]==z)));items=[];for(let i=0;items.length<l.n;i++){const w=pools[i%pools.length].shift();if(w)items.push(w)}
+$('#app').innerHTML=`<button class="btn" id="back">الرئيسية</button><button class="btn" id="again">🔊 اسمع تاني</button><div style="display:flex;gap:10px;align-items:center;justify-content:center">${av(c)}<div id="ask" aria-live="polite"></div></div>${['fridge','shelf','counter'].map((n,z)=>l.z.includes(z)?`<div class="zone ${n}">${items.filter(w=>w[0]==z).map(w=>`<button class="it" data-w="${w[2]}" aria-label="${w[3]}">${w[1]}</button>`).join('')}</div>`:'').join('')}`;
+$('#back').onclick=()=>{round=99;home()};$('#again').onclick=ask;
+document.querySelectorAll('.it').forEach(b=>b.onclick=()=>tap(b));target=null;next()}
+function next(){if(round>=8){$('#ask').innerHTML='🎉 برافو! خلصت الجولة';say('Well done!','en-US');return}round++;target=mix(items.filter(w=>w!==target))[0];busy=false;document.querySelectorAll('.it').forEach(b=>b.className='it');ask()}
+function ask(){if(!target||round>8)return;const a=k.age,en=target[2];
+$('#ask').innerHTML=a==10?`<div dir="ltr">Find: ${target[4]}</div>`:a==5?`<div dir="ltr">Tap the ${en}</div>`:`<div style="font-size:30px">👂 اسمع ودوس</div>`;say(en,'en-US',2)}
+function tap(b){if(busy||round>8)return;const w=items.find(x=>x[2]==b.dataset.w);
+if(w===target){busy=true;b.className='it yes';k.stars++;keep('kitchen-kids',kids);$('#ask').innerHTML=`⭐ <span dir="ltr">${w[2]}</span> = ${w[3]}`;say(k.age==10?`Great! ${w[2]}. ${w[2].split('').join(', ')}`:'Great!','en-US');const r=round,c=k;setTimeout(()=>{if(r==round&&c==k&&$('#ask'))next()},k.age==10?5000:2500)}
+else{b.className='it';void b.offsetWidth;b.className='it no';$('#ask').innerHTML=`حاول تاني: ${target[3]}`;say(target[3],'ar-EG')}}
+home();if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js');
+</script></body></html>
